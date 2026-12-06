@@ -453,7 +453,9 @@ namespace OrganizadorCapitulos.Maui.ViewModels
             var ct = _operationCts.Token;
 
             var filesSnapshot = Files.ToList();
-            var fileNames = filesSnapshot.Select(f => f.OriginalName).ToList();
+            var fileTargets = filesSnapshot
+                .Select(f => !string.IsNullOrWhiteSpace(f.FullPath) ? f.FullPath : f.OriginalName)
+                .ToList();
 
             IsProcessing = true;
             _lastProgressTicks = 0;
@@ -462,8 +464,8 @@ namespace OrganizadorCapitulos.Maui.ViewModels
             try
             {
                 var batch = await _analysisWorkflow.AnalyzeWithAIAsync(
-                    fileNames,
-                    (current, total, fileName) => UpdateProgressThrottled($"Analizando: {fileName}", current, total),
+                    fileTargets,
+                    (current, total, fileName) => UpdateProgressThrottled($"Analizando: {Path.GetFileName(fileName)}", current, total),
                     ct);
 
                 foreach (var itemResult in batch.Results)
@@ -475,6 +477,7 @@ namespace OrganizadorCapitulos.Maui.ViewModels
                         file.Season = itemResult.Metadata.Season;
                         file.Episode = itemResult.Metadata.Episode;
                         file.EpisodeTitle = itemResult.Metadata.EpisodeTitle ?? "";
+                        file.Year = itemResult.Metadata.Year;
                         file.Status = FileStatus.Analyzed;
                         UpdatePreviewForFile(file);
                     }

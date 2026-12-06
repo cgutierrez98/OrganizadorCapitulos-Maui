@@ -58,32 +58,33 @@ namespace OrganizadorCapitulos.Maui.Services.Workflows
             {
                 ct.ThrowIfCancellationRequested();
                 var originalName = Path.GetFileName(path);
+                var parsed = EpisodePatternParser.ParseFromPath(path);
 
-                if (EpisodePatternParser.TryExtractSeasonEpisode(originalName, out int season, out int episode))
+                if (parsed.IsEpisode)
                 {
                     autoAnalyzed++;
                     results.Add(new LocalAnalyzedFile(
                         originalName,
                         path,
                         IsAnalyzed: true,
-                        SeriesTitle: EpisodePatternParser.ExtractSeriesTitle(originalName),
-                        Season: season,
-                        Episode: episode,
-                        EpisodeTitle: EpisodePatternParser.ExtractEpisodeTitle(originalName),
-                        Year: 0));
+                        SeriesTitle: parsed.SeriesTitle,
+                        Season: parsed.Season,
+                        Episode: parsed.Episode,
+                        EpisodeTitle: parsed.EpisodeTitle,
+                        Year: parsed.Year));
                 }
-                else if (EpisodePatternParser.TryExtractYear(originalName, out int year))
+                else if (parsed.IsMovie)
                 {
                     autoAnalyzed++;
                     results.Add(new LocalAnalyzedFile(
                         originalName,
                         path,
                         IsAnalyzed: true,
-                        SeriesTitle: EpisodePatternParser.ExtractMovieTitle(originalName),
+                        SeriesTitle: parsed.SeriesTitle,
                         Season: 0,
                         Episode: 0,
                         EpisodeTitle: string.Empty,
-                        Year: year));
+                        Year: parsed.Year));
                 }
                 else
                 {

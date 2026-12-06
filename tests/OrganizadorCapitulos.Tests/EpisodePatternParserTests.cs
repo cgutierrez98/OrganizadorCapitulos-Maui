@@ -157,5 +157,62 @@ namespace OrganizadorCapitulos.Tests
 
             Assert.Equal(expectedTitle, title, ignoreCase: true);
         }
+
+        // ── Real-World Series, Spanish, Resolution & Folder Context ──────────
+
+        [Theory]
+        [InlineData("La.Casa.de.Papel.T02E04.El.Plan.1080p.NF.WEB-DL.DDP5.1.H.264.mkv", "La Casa de Papel", 2, 4, "El Plan")]
+        [InlineData("Mi Serie Temporada 2 Capítulo 07 - El Regreso.mkv", "Mi Serie", 2, 7, "El Regreso")]
+        [InlineData("Mi.Serie.Temp. 1 - Cap. 5 - Piloto.mkv", "Mi Serie", 1, 5, "Piloto")]
+        [InlineData("Breaking.Bad.S01E05.Crazy.Handful.Of.Nothin.1080p.BluRay.x264.mkv", "Breaking Bad", 1, 5, "Crazy Handful Of Nothin")]
+        [InlineData("Breaking Bad (2008) - 1x5 - Gray Matter.mkv", "Breaking Bad", 1, 5, "Gray Matter")]
+        [InlineData("[SubsPlease] Shingeki no Kyojin - 75 (1080p) [A1B2C3D4].mkv", "Shingeki no Kyojin", 1, 75, "")]
+        [InlineData("S01E05 - Breaking Bad - Pilot.mkv", "Breaking Bad", 1, 5, "Pilot")]
+        public void ParseFilename_ComplexRealWorldNames_ExtractsAllFieldsAccurately(
+            string filename, string expectedSeries, int expectedSeason, int expectedEpisode, string expectedEpTitle)
+        {
+            var parsed = EpisodePatternParser.ParseFilename(filename);
+
+            Assert.True(parsed.IsEpisode);
+            Assert.Equal(expectedSeries, parsed.SeriesTitle);
+            Assert.Equal(expectedSeason, parsed.Season);
+            Assert.Equal(expectedEpisode, parsed.Episode);
+            Assert.Equal(expectedEpTitle, parsed.EpisodeTitle);
+        }
+
+        [Fact]
+        public void ParseFilename_Resolution1920x1080_IsNotMisdetectedAsSeasonEpisode()
+        {
+            var parsed = EpisodePatternParser.ParseFilename("The.Matrix.1999.1920x1080.x265.10bit.mkv");
+
+            Assert.False(parsed.IsEpisode);
+            Assert.True(parsed.IsMovie);
+            Assert.Equal(1999, parsed.Year);
+            Assert.Equal("The Matrix", parsed.SeriesTitle);
+        }
+
+        [Fact]
+        public void ParseFromPath_InfersSeriesAndSeasonFromParentFolders()
+        {
+            var parsed = EpisodePatternParser.ParseFromPath(@"D:\Series\Breaking Bad\Temporada 02\05 - Breakage.mkv");
+
+            Assert.True(parsed.IsEpisode);
+            Assert.Equal("Breaking Bad", parsed.SeriesTitle);
+            Assert.Equal(2, parsed.Season);
+            Assert.Equal(5, parsed.Episode);
+            Assert.Equal("Breakage", parsed.EpisodeTitle);
+        }
+
+        [Fact]
+        public void ParseFromPath_CodeAtStart_InfersSeriesFromParentFolder()
+        {
+            var parsed = EpisodePatternParser.ParseFromPath(@"D:\Series\Dark\Season 1\S01E03 - Past and Present.mkv");
+
+            Assert.True(parsed.IsEpisode);
+            Assert.Equal("Dark", parsed.SeriesTitle);
+            Assert.Equal(1, parsed.Season);
+            Assert.Equal(3, parsed.Episode);
+            Assert.Equal("Past and Present", parsed.EpisodeTitle);
+        }
     }
 }
