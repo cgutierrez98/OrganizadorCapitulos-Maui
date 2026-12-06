@@ -27,8 +27,8 @@
     <header class="command-bar" aria-label="Barra de comandos">
         <div class="command-bar-left">
             <div class="app-brand">
-                <Icon Name="film" Size="16" />
-                <span>Organizador</span>
+                <Icon Name="film" Size="17" />
+                <span class="app-brand-wordmark">ORGANIZADOR</span>
             </div>
 
             <div class="toolbar-sep" aria-hidden="true"></div>
@@ -82,7 +82,7 @@
                 var readyCheckedCount = ViewModel.ReadyCheckedCount;
             }
             <button type="button"
-                    class="cmd-btn cmd-btn-success"
+                    class="cmd-btn cmd-btn-primary"
                     @onclick="() => ViewModel.RenameAllCommand.Execute(null)"
                     disabled="@(readyCheckedCount == 0 || ViewModel.IsProcessing)"
                     aria-label="Renombrar archivos listos"
@@ -366,7 +366,7 @@
                             <Virtualize Items="@((ICollection<(string original, string preview)>)ViewModel.DryRunPreview)" Context="item" ItemSize="32f" OverscanCount="8">
                                 <tr>
                                     <td class="mono-cell text-muted">@item.original</td>
-                                    <td class="mono-cell" style="color: var(--accent); font-weight: 500;">@item.preview</td>
+                                    <td class="mono-cell" style="color: var(--preview-color); font-weight: 600;">@item.preview</td>
                                 </tr>
                             </Virtualize>
                         </tbody>

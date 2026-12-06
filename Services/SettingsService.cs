@@ -14,7 +14,7 @@ namespace OrganizadorCapitulos.Maui.Services
         /// <summary>TMDB API key, stored encrypted (DPAPI) on Windows; plain text fallback on other platforms.</summary>
         public string TmdbApiKey { get; set; } = "";
 
-        public string Theme { get; set; } = "light";
+        public string Theme { get; set; } = "dark";
 
         // Future optional settings can be added here with a default value; older settings.json files
         // will deserialize correctly because JsonIgnore(WhenWritingDefault) omits them on save.
@@ -172,7 +172,7 @@ namespace OrganizadorCapitulos.Maui.Services
 
             _decryptedApiKey = editable.TmdbApiKey ?? "";
             _settings.TmdbApiKey = EncryptApiKey(_decryptedApiKey);
-            _settings.Theme = string.IsNullOrWhiteSpace(editable.Theme) ? "light" : editable.Theme;
+            _settings.Theme = string.IsNullOrWhiteSpace(editable.Theme) ? "dark" : editable.Theme;
             _settings.DefaultOutputFolder = string.IsNullOrWhiteSpace(editable.DefaultOutputFolder) ? null : editable.DefaultOutputFolder;
             _settings.FileNameTemplate = string.IsNullOrWhiteSpace(editable.FileNameTemplate) ? null : editable.FileNameTemplate.Trim();
             _settings.TmdbLanguage = string.IsNullOrWhiteSpace(editable.TmdbLanguage) ? "es-ES" : editable.TmdbLanguage.Trim();
